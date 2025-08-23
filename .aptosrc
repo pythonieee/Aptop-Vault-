@@ -1,0 +1,4 @@
+[default]
+network = "devnet"
+node_url = "https://fullnode.devnet.aptoslabs.com/v1"
+faucet_url = "https://faucet.devnet.aptoslabs.com"

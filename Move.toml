@@ -1,0 +1,14 @@
+[package]
+name = "warranty_vault"
+version = "0.1.0"
+authors = ["Warranty Vault Team"]
+
+[addresses]
+warranty_vault = "_"
+
+[dependencies.AptosFramework]
+git = 'https://github.com/aptos-labs/aptos-core.git'
+rev = "mainnet"
+subdir = 'aptos-move/framework/aptos-framework'
+
+[dev-dependencies]
