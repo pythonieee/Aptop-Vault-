@@ -3,7 +3,7 @@ Flask REST API for Decentralized Warranty Vault
 Main application entry point with all API endpoints
 """
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_restful import Api, Resource
 import os
 import json
@@ -20,6 +20,14 @@ from utils import validate_warranty_data, format_response
 app = Flask(__name__)
 app.config.from_object(Config)
 api = Api(app)
+
+# Add CORS headers
+@app.after_request
+def after_request(response):
+    response.headers.add('Access-Control-Allow-Origin', '*')
+    response.headers.add('Access-Control-Allow-Headers', 'Content-Type,Authorization')
+    response.headers.add('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS')
+    return response
 
 # Initialize services
 cache_manager = CacheManager()
@@ -92,7 +100,7 @@ class AuthResource(Resource):
 
 class WarrantyResource(Resource):
     @auth_required
-    def post(self, account_address):
+    def post(self, account_address, authenticated_address=None):
         """Create a new warranty"""
         try:
             data = request.get_json()
@@ -132,7 +140,7 @@ class WarrantyResource(Resource):
             ), 500
     
     @auth_required
-    def get(self, account_address, warranty_id=None):
+    def get(self, account_address, warranty_id=None, authenticated_address=None):
         """Get warranty(ies) for an account"""
         try:
             if warranty_id:
@@ -156,6 +164,40 @@ class WarrantyResource(Resource):
                 
         except Exception as e:
             app.logger.error(f"Error retrieving warranty: {str(e)}")
+            return format_response(
+                success=False,
+                error="Internal server error",
+                details=str(e)
+            ), 500
+
+    @auth_required
+    def delete(self, account_address, warranty_id=None, authenticated_address=None):
+        """Delete a warranty"""
+        try:
+            if not warranty_id:
+                return format_response(
+                    success=False,
+                    error="Warranty ID is required for deletion"
+                ), 400
+
+            # Delete warranty
+            result = warranty_service.delete_warranty(account_address, warranty_id)
+            
+            if result['success']:
+                return format_response(
+                    success=True,
+                    data=result['data'],
+                    message="Warranty deleted successfully"
+                )
+            else:
+                return format_response(
+                    success=False,
+                    error="Failed to delete warranty",
+                    details=result['error']
+                ), 404
+                
+        except Exception as e:
+            app.logger.error(f"Error deleting warranty: {str(e)}")
             return format_response(
                 success=False,
                 error="Internal server error",
@@ -218,6 +260,31 @@ class WarrantyStatsResource(Resource):
                 error="Internal server error",
                 details=str(e)
             ), 500
+
+# Add frontend route
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+# Add API info endpoint
+@app.route('/api')
+def api_info():
+    return format_response(
+        success=True,
+        data={
+            "message": "Aptos Warranty Vault API",
+            "version": "1.0.0",
+            "endpoints": [
+                "GET /health - Health check",
+                "POST /auth - Generate authentication token",
+                "POST /warranty/<account_address> - Create warranty",
+                "GET /warranty/<account_address> - Get all warranties",
+                "GET /warranty/<account_address>/<warranty_id> - Get specific warranty",
+                "POST /warranty/verify - Verify warranty",
+                "GET /stats - Get statistics"
+            ]
+        }
+    )
 
 # Register API endpoints
 api.add_resource(HealthCheck, '/health')

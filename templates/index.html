@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aptos Warranty Vault</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <h1>Aptos Warranty Vault</h1>
+            </div>
+            <div class="status" id="status">
+                <span class="status-indicator" id="statusIndicator"></span>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('dashboard', this)">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="showTab('create', this)">
+                <i class="fas fa-plus"></i> Create Warranty
+            </button>
+            <button class="tab-btn" onclick="showTab('verify', this)">
+                <i class="fas fa-check-circle"></i> Verify Warranty
+            </button>
+            <button class="tab-btn" onclick="showTab('account', this)">
+                <i class="fas fa-user"></i> Account
+            </button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fas fa-file-contract"></i>
+                    <div class="stat-info">
+                        <h3 id="totalWarranties">-</h3>
+                        <p>Total Warranties</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-info">
+                        <h3 id="activeWarranties">-</h3>
+                        <p>Active Warranties</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="stat-info">
+                        <h3 id="expiringWarranties">-</h3>
+                        <p>Expiring Soon</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warranties-section">
+                <div class="warranties-header">
+                    <h2>My Warranties</h2>
+                    <div class="warranties-controls">
+                        <button class="btn-secondary" onclick="app.loadDashboard()" title="Refresh">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="warrantiesList" class="warranties-list">
+                    <div class="loading">Loading warranties...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Warranty Tab -->
+        <div id="create" class="tab-content">
+            <div class="form-container">
+                <h2>Create New Warranty</h2>
+                <form id="createWarrantyForm">
+                    <div class="form-group">
+                        <label for="warrantyId">Warranty ID</label>
+                        <input type="text" id="warrantyId" required placeholder="Enter unique warranty ID">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" id="productName" required placeholder="Enter product name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" required placeholder="Enter product description"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="purchaseDate">Purchase Date</label>
+                            <input type="date" id="purchaseDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="expiryDate">Warranty Expiry</label>
+                            <input type="date" id="expiryDate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="purchasePrice">Purchase Price ($)</label>
+                            <input type="number" id="purchasePrice" required placeholder="0.00" step="0.01">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="retailer">Retailer</label>
+                            <input type="text" id="retailer" required placeholder="Enter retailer name">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i> Create Warranty
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Verify Warranty Tab -->
+        <div id="verify" class="tab-content">
+            <div class="form-container">
+                <h2>Verify Warranty</h2>
+                <form id="verifyWarrantyForm">
+                    <div class="form-group">
+                        <label for="verifyAccountAddress">Account Address</label>
+                        <input type="text" id="verifyAccountAddress" required placeholder="0x...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="verifyWarrantyId">Warranty ID</label>
+                        <input type="text" id="verifyWarrantyId" required placeholder="Enter warranty ID">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Verify Warranty
+                    </button>
+                </form>
+                
+                <div id="verificationResult" class="verification-result" style="display: none;">
+                    <!-- Verification results will be displayed here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Tab -->
+        <div id="account" class="tab-content">
+            <div class="form-container">
+                <h2>Account Settings</h2>
+                <form id="accountForm">
+                    <div class="form-group">
+                        <label for="accountAddress">Account Address</label>
+                        <input type="text" id="accountAddress" placeholder="0x..." required>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Connect Account
+                    </button>
+                </form>
+                
+                <div id="accountInfo" class="account-info" style="display: none;">
+                    <h3>Connected Account</h3>
+                    <p><strong>Address:</strong> <span id="connectedAddress"></span></p>
+                    <p><strong>Token:</strong> <span class="token-display">Connected</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

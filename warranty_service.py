@@ -21,15 +21,18 @@ class WarrantyService:
     def create_warranty(self, account_address: str, warranty_data: Dict[str, Any]) -> Dict[str, Any]:
         """Create a new warranty"""
         try:
-            # Generate unique warranty ID
-            warranty_id = generate_warranty_id()
+            # Use provided warranty ID or generate unique one
+            warranty_id = warranty_data.get('warranty_id') or generate_warranty_id()
             
             # Prepare warranty data
             current_timestamp = int(time.time())
             
-            # Calculate expiry date
-            warranty_period_months = warranty_data.get('warranty_period_months', 12)
-            expiry_date = current_timestamp + (warranty_period_months * 30 * 24 * 3600)  # Approximate
+            # Use provided expiry date or calculate from warranty period
+            if 'expiry_date' in warranty_data:
+                expiry_date = warranty_data['expiry_date']
+            else:
+                warranty_period_months = warranty_data.get('warranty_period_months', 12)
+                expiry_date = current_timestamp + (warranty_period_months * 30 * 24 * 3600)  # Approximate
             
             formatted_warranty = {
                 'warranty_id': warranty_id,
@@ -46,6 +49,7 @@ class WarrantyService:
                 'model_number': warranty_data.get('model_number', ''),
                 'warranty_terms': warranty_data.get('warranty_terms', ''),
                 'created_at': current_timestamp,
+                'is_active': True,
                 'status': 'active'
             }
             
@@ -168,24 +172,48 @@ class WarrantyService:
     def verify_warranty(self, account_address: str, warranty_id: str) -> Dict[str, Any]:
         """Verify warranty authenticity"""
         try:
-            blockchain_result = self.blockchain_service.verify_warranty_on_chain(
-                account_address, warranty_id
-            )
+            # First try to get the warranty from cache or blockchain
+            warranty_result = self.get_warranty(account_address, warranty_id)
             
-            if blockchain_result['success']:
-                verification_data = blockchain_result['data']
+            if warranty_result['success']:
+                warranty_data = warranty_result['data']
+                current_timestamp = int(time.time())
                 
-                # Log verification attempt
-                logger.info(f"Warranty verification: {warranty_id} - Valid: {verification_data['is_valid']}")
+                # Check if warranty is valid (not expired and active)
+                is_valid = (
+                    warranty_data.get('is_active', True) and 
+                    warranty_data.get('expiry_date', 0) > current_timestamp
+                )
+                
+                verification_data = {
+                    'warranty_id': warranty_id,
+                    'account_address': account_address,
+                    'exists': True,
+                    'is_valid': is_valid,
+                    'warranty': warranty_data,
+                    'verified_at': current_timestamp
+                }
+                
+                logger.info(f"Warranty verification: {warranty_id} - Valid: {is_valid}")
                 
                 return {
                     'success': True,
                     'data': verification_data
                 }
             else:
+                # Warranty not found
+                verification_data = {
+                    'warranty_id': warranty_id,
+                    'account_address': account_address,
+                    'exists': False,
+                    'is_valid': False,
+                    'warranty': None,
+                    'verified_at': int(time.time())
+                }
+                
                 return {
-                    'success': False,
-                    'error': blockchain_result['error']
+                    'success': True,
+                    'data': verification_data
                 }
                 
         except Exception as e:
@@ -277,3 +305,66 @@ class WarrantyService:
                 'success': False,
                 'error': str(e)
             }
+
+    def delete_warranty(self, account_address: str, warranty_id: str) -> Dict[str, Any]:
+        """Delete a warranty"""
+        try:
+            # First check if warranty exists
+            warranty_result = self.get_warranty(account_address, warranty_id)
+            
+            if not warranty_result['success']:
+                return {
+                    'success': False,
+                    'error': 'Warranty not found'
+                }
+            
+            # In a real blockchain implementation, you would deactivate the warranty on-chain
+            # For now, we'll simulate this by marking it as inactive in cache
+            warranty_data = warranty_result['data']
+            warranty_data['is_active'] = False
+            warranty_data['deleted_at'] = int(time.time())
+            warranty_data['status'] = 'deleted'
+            
+            # Update cache with deactivated warranty
+            cache_key = f"warranty_{account_address}_{warranty_id}"
+            self.cache_manager.set(cache_key, warranty_data)
+            
+            # Remove from account warranties cache
+            self._remove_from_account_warranties_cache(account_address, warranty_id)
+            
+            logger.info(f"Warranty deleted successfully: {warranty_id}")
+            
+            return {
+                'success': True,
+                'data': {
+                    'warranty_id': warranty_id,
+                    'deleted_at': warranty_data['deleted_at'],
+                    'message': 'Warranty has been deactivated'
+                }
+            }
+            
+        except Exception as e:
+            logger.error(f"Failed to delete warranty: {str(e)}")
+            return {
+                'success': False,
+                'error': str(e)
+            }
+
+    def _remove_from_account_warranties_cache(self, account_address: str, warranty_id: str):
+        """Remove warranty from the cached list of warranties for an account"""
+        try:
+            cache_key = f"warranties_{account_address}"
+            cached_warranties = self.cache_manager.get(cache_key)
+            
+            if cached_warranties:
+                # Remove the warranty from the list
+                updated_warranties = [
+                    w for w in cached_warranties 
+                    if w.get('warranty_id') != warranty_id
+                ]
+                
+                # Update cache
+                self.cache_manager.set(cache_key, updated_warranties, expiry_hours=1)
+                
+        except Exception as e:
+            logger.error(f"Failed to remove warranty from cache: {str(e)}")

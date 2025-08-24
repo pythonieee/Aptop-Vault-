@@ -7,5 +7,93 @@
   "_cache_info": {
     "total_entries": 0,
     "last_cleanup": "2025-08-23T00:00:00Z"
+  },
+  "warranty_0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9_WR9560893FA6FFBC": {
+    "value": {
+      "warranty_id": "WR9560893FA6FFBC",
+      "account_address": "0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9",
+      "product_name": "laptop",
+      "description": "hp laptop",
+      "category": "General",
+      "purchase_date": 1755216000,
+      "expiry_date": 1787060089,
+      "purchase_price": 5600,
+      "retailer": "hp",
+      "retailer_address": "",
+      "serial_number": "",
+      "model_number": "",
+      "warranty_terms": "",
+      "created_at": 1755956089,
+      "status": "deleted",
+      "is_active": false,
+      "deleted_at": 1755957043
+    },
+    "created_at": 1755957043.8543303,
+    "expires_at": 1756043443.8543303
+  },
+  "warranty_0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9_WR956154EAEF71D0": {
+    "value": {
+      "warranty_id": "WR956154EAEF71D0",
+      "account_address": "0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9",
+      "product_name": "laptop",
+      "description": "hp laptop",
+      "category": "General",
+      "purchase_date": 1755043200,
+      "expiry_date": 1787060154,
+      "purchase_price": 5600,
+      "retailer": "hp",
+      "retailer_address": "",
+      "serial_number": "",
+      "model_number": "",
+      "warranty_terms": "",
+      "created_at": 1755956154,
+      "status": "deleted",
+      "is_active": false,
+      "deleted_at": 1755957047
+    },
+    "created_at": 1755957047.22483,
+    "expires_at": 1756043447.22483
+  },
+  "warranty_0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9_1000": {
+    "value": {
+      "warranty_id": "1000",
+      "account_address": "0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9",
+      "product_name": "Hp omen 16",
+      "description": "er",
+      "category": "General",
+      "purchase_date": 1756252800,
+      "expiry_date": 1756339200,
+      "purchase_price": 3400,
+      "retailer": "54",
+      "retailer_address": "",
+      "serial_number": "",
+      "model_number": "",
+      "warranty_terms": "",
+      "created_at": 1756009050,
+      "is_active": false,
+      "status": "deleted",
+      "deleted_at": 1756009088
+    },
+    "created_at": 1756009088.5074577,
+    "expires_at": 1756095488.5074577
+  },
+  "system_stats": {
+    "value": {
+      "total_warranties_created": 0,
+      "active_warranties": 0,
+      "expired_warranties": 0,
+      "total_accounts": 0,
+      "verification_requests_today": 0,
+      "popular_categories": {},
+      "average_warranty_period": 0,
+      "last_updated": "2025-08-24T04:15:47.027167"
+    },
+    "created_at": 1756008947.0271676,
+    "expires_at": 1756012547.0271676
+  },
+  "warranties_0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9": {
+    "value": [],
+    "created_at": 1756009089.033969,
+    "expires_at": 1756012689.033969
   }
 }

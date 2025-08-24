@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["Warranty Vault Team"]
 
 [addresses]
-warranty_vault = "_"
+warranty_vault = "0xd44f559f2cb554ccbd9a4b52080707ce2ebac47a3d03907ee765a7080788fce9"
 
 [dependencies.AptosFramework]
 git = 'https://github.com/aptos-labs/aptos-core.git'
